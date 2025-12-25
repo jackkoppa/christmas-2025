@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Merry Christmas, Dad!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Mountains of Christmas', cursive;
+      background: linear-gradient(135deg, #1a472a 0%, #2d5a3f 50%, #1a472a 100%);
+    }
+
+    .gallery-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .gallery-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    /* Opening slide */
+    .slide.intro {
+      background: radial-gradient(ellipse at center, #2d5a3f 0%, #1a472a 70%);
+    }
+
+    .intro h1 {
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      color: #f5e6c8;
+      text-align: center;
+      line-height: 1.3;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+      animation: fadeInDown 1s ease-out;
+    }
+
+    .intro .signature {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      color: #c41e3a;
+      margin-top: 1.5rem;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+
+    .intro .swipe-hint {
+      position: absolute;
+      bottom: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeIn 1s ease-out 1.2s both;
+    }
+
+    .swipe-hint span {
+      color: #f5e6c8;
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+
+    .swipe-arrow {
+      display: flex;
+      align-items: center;
+      animation: bounce 1.5s ease-in-out infinite;
+    }
+
+    .swipe-arrow svg {
+      width: 32px;
+      height: 32px;
+      fill: #f5e6c8;
+      opacity: 0.8;
+    }
+
+    /* Image slides */
+    .slide.gift {
+      background: linear-gradient(180deg, #1a472a 0%, #0f2a19 100%);
+    }
+
+    .gift-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .gift-frame {
+      background: linear-gradient(145deg, #c41e3a, #8b1528);
+      padding: 12px;
+      border-radius: 20px;
+      box-shadow: 
+        0 20px 40px rgba(0,0,0,0.4),
+        inset 0 2px 4px rgba(255,255,255,0.2);
+      position: relative;
+    }
+
+    .gift-frame::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 16px;
+      background: linear-gradient(90deg, #d4af37, #f5d76e, #d4af37);
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .gift-frame img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .gift-label {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #f5e6c8;
+      font-size: 1.4rem;
+      animation: fadeInUp 0.6s ease-out 0.3s both;
+    }
+
+    /* Progress dots */
+    .progress-dots {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(245, 230, 200, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: #f5e6c8;
+      transform: scale(1.3);
+    }
+
+    /* Final slide - all gifts */
+    .slide.finale {
+      background: radial-gradient(ellipse at center, #2d5a3f 0%, #1a472a 70%);
+      padding: 1rem;
+    }
+
+    .finale h2 {
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      color: #f5e6c8;
+      text-align: center;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .mini-gift {
+      background: linear-gradient(145deg, #c41e3a, #8b1528);
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    .mini-gift:nth-child(1) { animation-delay: 0.1s; }
+    .mini-gift:nth-child(2) { animation-delay: 0.2s; }
+    .mini-gift:nth-child(3) { animation-delay: 0.3s; }
+    .mini-gift:nth-child(4) { animation-delay: 0.4s; }
+
+    .mini-gift img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .finale .signature {
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      color: #c41e3a;
+      margin-top: 1.2rem;
+      text-align: center;
+    }
+
+    /* Snowflakes */
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: #fff;
+      font-size: 1.5rem;
+      opacity: 0.7;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0.3;
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(10px);
+      }
+    }
+
+    /* Desktop adjustments */
+    @media (min-width: 768px) {
+      .gift-wrapper {
+        max-width: 400px;
+      }
+      
+      .gifts-grid {
+        max-width: 500px;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Snowflakes -->
+  <div class="snowflakes" aria-hidden="true"></div>
+
+  <!-- Progress dots -->
+  <div class="progress-dots">
+    <div class="dot active" data-slide="0"></div>
+    <div class="dot" data-slide="1"></div>
+    <div class="dot" data-slide="2"></div>
+    <div class="dot" data-slide="3"></div>
+    <div class="dot" data-slide="4"></div>
+    <div class="dot" data-slide="5"></div>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery-container" id="gallery">
+    <!-- Intro -->
+    <div class="slide intro">
+      <h1>Merry Christmas,<br>Dad!</h1>
+      <p class="signature">Love, Jack & Hailey</p>
+      <div class="swipe-hint">
+        <span>Swipe to unwrap</span>
+        <div class="swipe-arrow">
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          <svg viewBox="0 0 24 24" style="margin-left: -12px; opacity: 0.5;"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gift 1 -->
+    <div class="slide gift">
+      <div class="gift-wrapper">
+        <div class="gift-frame">
+          <img src="images/fits1.jpg" alt="Blue hiking sock">
+        </div>
+      </div>
+      <p class="gift-label">🧦 Gift #1</p>
+    </div>
+
+    <!-- Gift 2 -->
+    <div class="slide gift">
+      <div class="gift-wrapper">
+        <div class="gift-frame">
+          <img src="images/fits2.jpg" alt="Pink hiking sock">
+        </div>
+      </div>
+      <p class="gift-label">🧦 Gift #2</p>
+    </div>
+
+    <!-- Gift 3 -->
+    <div class="slide gift">
+      <div class="gift-wrapper">
+        <div class="gift-frame">
+          <img src="images/fits3.jpg" alt="Purple hiking sock">
+        </div>
+      </div>
+      <p class="gift-label">🧦 Gift #3</p>
+    </div>
+
+    <!-- Gift 4 -->
+    <div class="slide gift">
+      <div class="gift-wrapper">
+        <div class="gift-frame">
+          <img src="images/shoelaces1.jpg" alt="Brown shoelaces">
+        </div>
+      </div>
+      <p class="gift-label">👟 Gift #4</p>
+    </div>
+
+    <!-- Finale -->
+    <div class="slide finale">
+      <h2>Your Gifts!</h2>
+      <div class="gifts-grid">
+        <div class="mini-gift">
+          <img src="images/fits1.jpg" alt="Blue hiking sock">
+        </div>
+        <div class="mini-gift">
+          <img src="images/fits2.jpg" alt="Pink hiking sock">
+        </div>
+        <div class="mini-gift">
+          <img src="images/fits3.jpg" alt="Purple hiking sock">
+        </div>
+        <div class="mini-gift">
+          <img src="images/shoelaces1.jpg" alt="Brown shoelaces">
+        </div>
+      </div>
+      <p class="signature">🎄 Merry Christmas! 🎄</p>
+    </div>
+  </div>
+
+  <script>
+    // Create snowflakes
+    const snowflakesContainer = document.querySelector('.snowflakes');
+    const snowflakeSymbols = ['❄', '❅', '❆', '✦'];
+    
+    for (let i = 0; i < 20; i++) {
+      const snowflake = document.createElement('div');
+      snowflake.className = 'snowflake';
+      snowflake.textContent = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+      snowflake.style.left = Math.random() * 100 + '%';
+      snowflake.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+      snowflake.style.animationDuration = (Math.random() * 5 + 8) + 's';
+      snowflake.style.animationDelay = (Math.random() * 10) + 's';
+      snowflakesContainer.appendChild(snowflake);
+    }
+
+    // Progress dots
+    const gallery = document.getElementById('gallery');
+    const dots = document.querySelectorAll('.dot');
+    const slides = document.querySelectorAll('.slide');
+
+    function updateDots() {
+      const scrollLeft = gallery.scrollLeft;
+      const slideWidth = gallery.offsetWidth;
+      const currentSlide = Math.round(scrollLeft / slideWidth);
+      
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+    }
+
+    gallery.addEventListener('scroll', updateDots);
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const slideIndex = parseInt(dot.dataset.slide);
+        gallery.scrollTo({
+          left: slideIndex * gallery.offsetWidth,
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Replay animations when slide comes into view
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const wrapper = entry.target.querySelector('.gift-wrapper');
+          const label = entry.target.querySelector('.gift-label');
+          const miniGifts = entry.target.querySelectorAll('.mini-gift');
+          
+          if (wrapper) {
+            wrapper.style.animation = 'none';
+            wrapper.offsetHeight; // Trigger reflow
+            wrapper.style.animation = '';
+          }
+          if (label) {
+            label.style.animation = 'none';
+            label.offsetHeight;
+            label.style.animation = '';
+          }
+          miniGifts.forEach(gift => {
+            gift.style.animation = 'none';
+            gift.offsetHeight;
+            gift.style.animation = '';
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    slides.forEach(slide => observer.observe(slide));
+  </script>
+</body>
+</html>
+
